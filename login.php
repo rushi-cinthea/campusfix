@@ -1,3 +1,4 @@
+// Authentication and role-based session login
 <?php
 require __DIR__ . '/db.php';
 

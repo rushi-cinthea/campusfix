@@ -1,4 +1,5 @@
 <?php
+// Authentication and role-based session login
 require __DIR__ . '/db.php';
 
 $error = '';
@@ -17,7 +18,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $_SESSION['name']    = $user['name'];
         $_SESSION['role']    = $user['role'];
 
-        // Set a realistic 1-hour (3600s) cookie for a shared university portal
+        // Backend: Set a 1-hour (3600s) cookie storing the user's email
         if (!empty($_POST['remember_me'])) {
             setcookie('remembered_email', $user['email'], [
                 'expires'  => time() + 3600,
@@ -84,7 +85,7 @@ $savedEmail = $_POST['email'] ?? ($_COOKIE['remembered_email'] ?? '');
         <div class="form-group" style="margin-top:-4px;">
           <label style="display:flex;align-items:center;gap:8px;font-weight:500;cursor:pointer;">
             <input type="checkbox" name="remember_me" value="1" style="width:auto;" <?= isset($_COOKIE['remembered_email']) ? 'checked' : '' ?>>
-            Remember email on this device (1 hour)
+            Remember me
           </label>
         </div>
         <button type="submit" class="btn btn-primary" style="width:100%;">Login</button>

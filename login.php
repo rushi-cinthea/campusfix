@@ -1,4 +1,3 @@
-// Authentication and role-based session login
 <?php
 require __DIR__ . '/db.php';
 
@@ -17,11 +16,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $_SESSION['user_id'] = (int)$user['user_id'];
         $_SESSION['name']    = $user['name'];
         $_SESSION['role']    = $user['role'];
+
+        // Set a realistic 1-hour (3600s) cookie for a shared university portal
+        if (!empty($_POST['remember_me'])) {
+            setcookie('remembered_email', $user['email'], [
+                'expires'  => time() + 3600,
+                'path'     => '/',
+                'httponly' => true,
+                'samesite' => 'Lax'
+            ]);
+        } else {
+            setcookie('remembered_email', '', time() - 3600, '/');
+        }
+
         header("Location: dashboard.php");
         exit;
     }
     $error = "Invalid email or password, or account is deactivated.";
 }
+
+$savedEmail = $_POST['email'] ?? ($_COOKIE['remembered_email'] ?? '');
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -56,7 +70,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
         <div class="form-group">
           <label>University Email</label>
-          <input type="email" name="email" required placeholder="name@kyu.ac.ke" value="<?= e($_POST['email'] ?? '') ?>">
+          <input type="email" name="email" required placeholder="name@kyu.ac.ke" value="<?= e($savedEmail) ?>">
         </div>
         <div class="form-group">
           <label>Password</label>
@@ -66,6 +80,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
             </button>
           </div>
+        </div>
+        <div class="form-group" style="margin-top:-4px;">
+          <label style="display:flex;align-items:center;gap:8px;font-weight:500;cursor:pointer;">
+            <input type="checkbox" name="remember_me" value="1" style="width:auto;" <?= isset($_COOKIE['remembered_email']) ? 'checked' : '' ?>>
+            Remember email on this device (1 hour)
+          </label>
         </div>
         <button type="submit" class="btn btn-primary" style="width:100%;">Login</button>
       </form>

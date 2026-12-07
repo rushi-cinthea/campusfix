@@ -9,10 +9,10 @@ if (session_status() === PHP_SESSION_NONE) {
 
 date_default_timezone_set('Africa/Nairobi');
 
-$host   = 'localhost';
-$dbname = 'campusfix_db';
-$dbuser = 'root';
-$dbpass = '';
+$host   = 'sql202.infinityfree.com';
+$dbname = 'if0_43637004_campusfix';
+$dbuser = 'if0_43637004';
+$dbpass = 'Rushicynthia12';
 
 try {
     $pdo = new PDO(
@@ -25,7 +25,7 @@ try {
         ]
     );
 } catch (PDOException $e) {
-    die("Database connection failed. Ensure XAMPP MySQL is running and campusfix.sql is imported.");
+    die("Database connection failed. Please try again later.");
 }
 
 function e($val): string {
@@ -56,4 +56,30 @@ function require_login(): void {
 
 function format_ref(int $id): string {
     return 'CF-' . str_pad((string)$id, 5, '0', STR_PAD_LEFT);
+}
+
+function validate_kyu_email(string $raw_email): array {
+    $email = strtolower(trim($raw_email));
+
+    if (preg_match('/\s/', $email) || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        return ['valid' => false, 'error' => 'Invalid email format. Remove spaces and enter a valid @kyu.ac.ke address.'];
+    }
+
+    if (!preg_match('/^[a-z0-9._-]+@kyu\.ac\.ke$/', $email)) {
+        return ['valid' => false, 'error' => 'Only official Kirinyaga University (@kyu.ac.ke) emails are allowed.'];
+    }
+
+    if (preg_match('/\.students?@kyu\.ac\.ke$/', $email)) {
+        $role = 'reporter';
+    } elseif (preg_match('/^tech\.[a-z0-9._-]+@kyu\.ac\.ke$/', $email)) {
+        $role = 'technician';
+    } else {
+        $role = 'coordinator';
+    }
+
+    return [
+        'valid' => true,
+        'email' => $email,
+        'role'  => $role
+    ];
 }
